@@ -1,0 +1,20 @@
+// Coalescent Labs: publishes sbe-tool to our GitHub Packages, without changing the upstream build.
+gradle.projectsEvaluated {
+    def tool = gradle.rootProject.findProject(':sbe-tool')
+    if (tool == null) {
+        return // buildSrc
+    }
+    tool.publishing.repositories {
+        clear() // never Maven Central
+        maven {
+            name = 'colabs'
+            url = System.getenv('COLABS_MAVEN_URL')
+            if (url.scheme != 'file') {
+                credentials {
+                    username = tool.findProperty('gpr.user') ?: System.getenv('GITHUB_PACKAGES_USERNAME')
+                    password = tool.findProperty('gpr.key') ?: System.getenv('GITHUB_PACKAGES_TOKEN')
+                }
+            }
+        }
+    }
+}
