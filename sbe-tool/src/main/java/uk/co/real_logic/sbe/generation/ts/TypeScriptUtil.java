@@ -252,23 +252,14 @@ public class TypeScriptUtil
     }
 
     /**
-     * Code to fetch an instance of {@link Charset} corresponding to the given encoding.
+     * Name of the charset to pass to the TextDecoder, which rejects names such as UTF_8.
      *
      * @param encoding as a string name (eg. UTF-8).
-     * @return the code to fetch the associated Charset.
+     * @return the canonical name of the associated Charset.
      */
     public static String charset(final String encoding)
     {
-        final String charsetName = STD_CHARSETS.get(encoding);
-        if (null != charsetName)
-        {
-            return charsetName;
-        }
-        else
-        {
-            final String canonicalName = Charset.isSupported(encoding) ? Charset.forName(encoding).name() : encoding;
-            return "java.nio.charset.Charset.forName(\"" + canonicalName + "\")";
-        }
+        return Charset.isSupported(encoding) ? Charset.forName(encoding).name() : encoding;
     }
 
     /**

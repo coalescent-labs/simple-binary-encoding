@@ -207,6 +207,11 @@ public class TypeScriptGenerator implements CodeGenerator
 
     private void generateIndex() throws IOException
     {
+        if (outputManager instanceof TypeScriptOutputManager)
+        {
+            ((TypeScriptOutputManager)outputManager).writeAgrona();
+        }
+
         try (Writer out = outputManager.createOutput("codecs"))
         {
             final Set<String> types = new HashSet<>();
@@ -1197,10 +1202,8 @@ public class TypeScriptGenerator implements CodeGenerator
                 indent + "        {\n" +
                 indent + "            return \"\";\n" +
                 indent + "        }\n\n" +
-                indent + "        const tmp = new Uint8Array(dataLength);\n" +
-                indent + "        this.buffer().getBytes(limit + headerLength, tmp, 0, dataLength);\n\n" +
-                indent + "        const textDecoder = new TextDecoder('%6$s');\n" +
-                indent + "        return textDecoder.decode(tmp);\n" +
+                indent + "        return agrona.decodeString(" +
+                "this.buffer(), limit + headerLength, dataLength, '%6$s');\n" +
                 indent + "    }\n",
                 formatPropertyName(propertyName),
                 generateStringNotPresentCondition(token.version(), indent),
@@ -1892,7 +1895,7 @@ public class TypeScriptGenerator implements CodeGenerator
         final StringBuilder importStatements = generateImportStatements(importedTypesPackages, packageName);
 
         return "/* Generated SBE (Simple Binary Encoding) message codec. */\n" +
-            "import * as agrona from \"agrona\";\n" +
+            "import * as agrona from \"../agrona.g\";\n" +
             "import * as codecs from \"./codecs.g\";\n" +
             interfaceImportLine() +
             importStatements;
@@ -1909,7 +1912,7 @@ public class TypeScriptGenerator implements CodeGenerator
         {
             return
                 "/* Generated SBE (Simple Binary Encoding) message codec. */\n" +
-                "import * as agrona from \"agrona\";\n" +
+                "import * as agrona from \"../agrona.g\";\n" +
                 "import * as codecs from \"./codecs.g\";\n" +
                 interfaceImportLine() +
                 importStatements;
@@ -1921,7 +1924,7 @@ public class TypeScriptGenerator implements CodeGenerator
 
             return
                 "/* Generated SBE (Simple Binary Encoding) message codec. */\n" +
-                "import * as agrona from \"agrona\";\n" +
+                "import * as agrona from \"../agrona.g\";\n" +
                 "import * as codecs from \"./codecs.g\";\n" +
                 interfaceImportLine() +
                 importStatements;
@@ -2321,19 +2324,11 @@ public class TypeScriptGenerator implements CodeGenerator
                 indent + "    public %sString(): String\n" +
                 indent + "    {\n" +
                 "%s" +
-                indent + "        const dst = new Uint8Array(%d);\n" +
-                indent + "        this.buffer().getBytes(this._offset + %d, dst, 0, %d);\n\n" +
-                indent + "        let end: number = 0;\n" +
-                indent + "        for (; end < %d && dst[end] != 0; ++end);\n\n" +
-                indent + "        const textDecoder = new TextDecoder('%s');\n" +
-                indent + "        const subArray = dst.subarray(0, end);\n" +
-                indent + "        return textDecoder.decode(subArray);\n" +
+                indent + "        return agrona.decodeFixedString(this.buffer(), this._offset + %d, %d, '%s');\n" +
                 indent + "    }\n\n",
                 propertyName,
                 generateStringNotPresentCondition(propertyToken.version(), indent),
-                fieldLength,
                 offset,
-                fieldLength,
                 fieldLength,
                 charset(encoding.characterEncoding()));
 

@@ -18,9 +18,11 @@ package uk.co.real_logic.sbe.generation.ts;
 import static java.io.File.separatorChar;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import org.agrona.generation.OutputManager;
 
@@ -73,5 +75,18 @@ public class TypeScriptOutputManager implements OutputManager
         final File targetFile = new File(outputDir, name + ".g.ts");
 
         return Files.newBufferedWriter(targetFile.toPath(), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Write the buffers used by the codecs next to the package directories, so that all the packages share them.
+     *
+     * @throws IOException if an issue occurs when creating the file.
+     */
+    void writeAgrona() throws IOException
+    {
+        try (InputStream in = Objects.requireNonNull(getClass().getResourceAsStream("/ts/agrona.g.ts")))
+        {
+            Files.copy(in, outputDir.toPath().resolveSibling("agrona.g.ts"), StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 }

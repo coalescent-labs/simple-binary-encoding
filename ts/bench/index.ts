@@ -1,5 +1,5 @@
 import { Bench } from "tinybench";
-import { DirectBuffer, DefaultMutableDirectBuffer } from "agrona";
+import { DirectBuffer, DefaultMutableDirectBuffer } from "../generated/agrona.g";
 import { MessageHeaderEncoder } from "../generated/baseline/MessageHeaderEncoder.g";
 import { MessageHeaderDecoder } from "../generated/baseline/MessageHeaderDecoder.g";
 import { CarEncoder } from "../generated/baseline/CarEncoder.g";
