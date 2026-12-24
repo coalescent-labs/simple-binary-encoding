@@ -405,7 +405,7 @@ public class PythonGenerator implements CodeGenerator
 
         sb.append("\n")
             .append(indent).append("    def wrap(self, buffer: bytearray").append("):\n")
-            .append(indent).append("        if buffer != self._buffer:\n")
+            .append(indent).append("        if buffer is not self._buffer:\n")
             .append(indent).append("            self._buffer = buffer\n\n")
             .append(indent).append("        self._index = 0\n")
             .append(indent).append("        limit = self._parent_message.get_limit()\n")
@@ -503,7 +503,7 @@ public class PythonGenerator implements CodeGenerator
             ind + "    def wrap(self, buffer: bytearray, count: int):\n" +
             ind + "        if count < %2$d or count > %3$d:\n" +
             ind + "            raise IndexError(\"count outside allowed range: count=\" + str(count))\n\n" +
-            ind + "        if buffer != self._buffer:\n" +
+            ind + "        if buffer is not self._buffer:\n" +
             ind + "            self._buffer = buffer\n\n" +
             ind + "        self._index = 0\n" +
             ind + "        self._count = count\n" +
@@ -1875,13 +1875,13 @@ public class PythonGenerator implements CodeGenerator
             new Formatter(sb).format("\n" +
                 indent + "    def %s_string(self) -> str:\n" +
                 "%s" +
-                indent + "        dst = memoryview(self._buffer)[self._offset: self._offset + %d]\n" +
-                indent + "        end = next((i for i, b in enumerate(dst) if b == 0), %d)\n" +
-                indent + "        return dst[:end].tobytes().decode(\"%s\")\n\n",
+                indent + "        start = self._offset + %d\n" +
+                indent + "        raw_bytes = bytes(self._buffer[start: start + %d])\n" +
+                indent + "        return raw_bytes.partition(b\"\\0\")[0].decode(\"%s\")\n\n",
                 propertyName,
                 generateStringNotPresentCondition(propertyToken.version(), indent),
-                fieldLength,
                 offset,
+                fieldLength,
                 charset(encoding.characterEncoding()));
 
             if (isAsciiEncoding(encoding.characterEncoding()))
@@ -2080,7 +2080,7 @@ public class PythonGenerator implements CodeGenerator
             new Formatter(sb).format("\n" +
                 indent + "    def %s_string(self, src: str) -> \"%s\":\n" +
                 indent + "        length: int = %d\n" +
-                indent + "        encoded = src.encode(\"%s\") if not src else b\"\"\n" +
+                indent + "        encoded = src.encode(\"%s\") if src else b\"\"\n" +
                 indent + "        if len(encoded) > length:\n" +
                 indent + "            raise ValueError(f" +
                 "\"String too large for copy: byte length={len(encoded)}\")\n\n" +
@@ -2266,7 +2266,7 @@ public class PythonGenerator implements CodeGenerator
         %9$s
 
             def wrap(self, buffer: bytes, offset: int):
-                if buffer != self._buffer:
+                if buffer is not self._buffer:
                     self._buffer = buffer
                 self._offset = offset
                 return self
@@ -2312,7 +2312,7 @@ public class PythonGenerator implements CodeGenerator
             "        offset: int,\n" +
             "        acting_block_length: int,\n" +
             "        acting_version: int) -> \"" + className + "\":\n" +
-            "        if buffer != self._buffer:\n" +
+            "        if buffer is not self._buffer:\n" +
             "            self._buffer = buffer\n\n" +
             "        self._initial_offset = offset\n" +
             "        self._offset = offset\n" +
@@ -2462,7 +2462,7 @@ public class PythonGenerator implements CodeGenerator
     {
         final String wrapMethod =
             "    def wrap(self, buffer, offset: int) -> \"" + className + "\":\n" +
-            "        if buffer != self._buffer:\n" +
+            "        if buffer is not self._buffer:\n" +
             "            self._buffer = buffer\n\n" +
             "        self._initial_offset = offset\n" +
             "        self._offset = offset\n" +
@@ -3039,7 +3039,7 @@ public class PythonGenerator implements CodeGenerator
         return String.format("""
 
                 def is_empty(self) -> bool:
-                    return 0 == struct.unpack_from("<%s", self._buffer, self._offset)
+                    return 0 == struct.unpack_from("<%s", self._buffer, self._offset)[0]
             """, generateStructFormatCode(type));
     }
 
@@ -3047,11 +3047,9 @@ public class PythonGenerator implements CodeGenerator
     {
         return String.format(
             "0 != (struct.unpack_from(\"%1$s%2$s\", self._buffer, self._offset)[0] & (1 << %3$s))",
-            generateStructFormatCode(type),
             byteOrder,
-            bitIndex
-            );
-
+            generateStructFormatCode(type),
+            bitIndex);
     }
 
     private String generateStaticChoiceGet(final String bitIndex)
