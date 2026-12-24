@@ -111,6 +111,7 @@ public class TypeScriptUtil
         /**
          * {@inheritDoc}
          */
+        @Override
         public String toString()
         {
             return String.valueOf(symbol);

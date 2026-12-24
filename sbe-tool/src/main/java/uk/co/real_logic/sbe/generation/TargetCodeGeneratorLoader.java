@@ -174,6 +174,7 @@ public enum TargetCodeGeneratorLoader implements TargetCodeGenerator
         /**
          * {@inheritDoc}
          */
+        @Override
         public CodeGenerator newInstance(final Ir ir, final String outputDir)
         {
             return new TypeScriptGenerator(ir, new TypeScriptOutputManager(outputDir, ir.applicableNamespace()));
@@ -188,6 +189,7 @@ public enum TargetCodeGeneratorLoader implements TargetCodeGenerator
         /**
          * {@inheritDoc}
          */
+        @Override
         public CodeGenerator newInstance(final Ir ir, final String outputDir)
         {
             return new PythonGenerator(

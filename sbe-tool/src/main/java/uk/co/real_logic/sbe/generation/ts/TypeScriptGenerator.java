@@ -176,6 +176,7 @@ public class TypeScriptGenerator implements CodeGenerator
     /**
      * {@inheritDoc}
      */
+    @Override
     public void generate() throws IOException
     {
         packageNameByTypes.clear();

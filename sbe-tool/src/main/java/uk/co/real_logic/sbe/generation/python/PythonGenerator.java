@@ -159,6 +159,7 @@ public class PythonGenerator implements CodeGenerator
     /**
      * {@inheritDoc}
      */
+    @Override
     public void generate() throws IOException
     {
         generateTypeStubs();
